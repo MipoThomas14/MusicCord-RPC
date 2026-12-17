@@ -51,11 +51,20 @@ export function findItunesMatch(
   // album == title (typical for singles) says nothing about the artist
   const albumInformative = albumKey(album) !== titleKey(name, true);
 
+  const titleOk = (r: ItunesTrack) =>
+    !!r.trackName && titleKey(r.trackName, loose) === want;
+
   return (
+    // the cover is cached for the whole album, so prefer the release the library says
+    // this track is on over a single or compilation that reuses the title
+    (albumInformative
+      ? results.find(
+          (r) => titleOk(r) && artistOk(r) && albumsCloseMatch(album, r.collectionName)
+        )
+      : undefined) ??
     results.find(
       (r) =>
-        !!r.trackName &&
-        titleKey(r.trackName, loose) === want &&
+        titleOk(r) &&
         (artistOk(r) || (albumInformative && albumsMatch(album, r.collectionName)))
     ) ??
     results.find((r) => artistOk(r) && albumsCloseMatch(album, r.collectionName))

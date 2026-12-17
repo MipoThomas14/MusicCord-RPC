@@ -1,8 +1,7 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "esnext", // ES2020
     "module": "esnext",
-    "strict": true,
     "moduleResolution": "bundler",
     "esModuleInterop": true,
     "outDir": "dist",

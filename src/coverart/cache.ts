@@ -15,6 +15,10 @@ interface Entry {
 const cache = new Map<string, Entry>();
 const inflight = new Map<string, Promise<string | null>>();
 
+// art is per album; with no album, key on the song
+const cacheKey = (name: string, artist: string, album: string) =>
+  album ? JSON.stringify([artist, album]) : JSON.stringify([name, artist, album]);
+
 // remembers hits and real misses, retries failed lookups after a cooldown,
 // and shares one lookup between concurrent callers
 export function getCoverArt(
@@ -23,7 +27,7 @@ export function getCoverArt(
   album: string,
   genre: string = ""
 ): Promise<string | null> {
-  const key = JSON.stringify([name, artist, album]);
+  const key = cacheKey(name, artist, album);
 
   const hit = cache.get(key);
   if (hit && (hit.retryAt === undefined || Date.now() < hit.retryAt)) {

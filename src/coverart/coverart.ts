@@ -58,8 +58,7 @@ export async function fetchCoverArt(name: string, artist: string, album: string,
 
   // Pass 1: first iTunes pass, second pass if stripped suffix necessary
   for (const [i, v] of variants.entries()) {
-    if (prior.itunes) break; // missed cleanly on an earlier attempt; only retry what failed
-    console.log("testing variant ", variants[i]);
+    if (prior.itunes) break; 
     try {
       const results = await searchItunes(`${v.artist} ${v.name}`);
       const hit = findItunesMatch(results, v.name, [v.artist], album, v.loose);

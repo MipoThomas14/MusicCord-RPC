@@ -55,8 +55,7 @@ export function findItunesMatch(
     !!r.trackName && titleKey(r.trackName, loose) === want;
 
   return (
-    // the cover is cached for the whole album, so prefer the release the library says
-    // this track is on over a single or compilation that reuses the title
+    // the result is cached per album, so prefer the release the track is actually on
     (albumInformative
       ? results.find(
           (r) => titleOk(r) && artistOk(r) && albumsCloseMatch(album, r.collectionName)

@@ -15,8 +15,7 @@ interface Entry {
 const cache = new Map<string, Entry>();
 const inflight = new Map<string, Promise<string | null>>();
 
-// cover art belongs to the album, so every track on it shares one lookup.
-// with no album to go on, fall back to keying on the song itself
+// art is per album; with no album, key on the song
 const cacheKey = (name: string, artist: string, album: string) =>
   album ? JSON.stringify([artist, album]) : JSON.stringify([name, artist, album]);
 

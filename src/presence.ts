@@ -1,15 +1,13 @@
 import type { TrackInfo } from "./types/track.ts";
 
-// how far the playback start time may wander before it counts as a seek or a repeat.
-// position is a whole number of seconds, so ordinary playback jitters by about one
+// position is whole seconds, so normal playback jitters by about one
 export const DRIFT_SECS = 2;
 
-// what we last told Discord to show
 export interface Sent {
-  key: string; // name + artist + album
+  key: string;
   state: "playing" | "paused";
   artUrl: string | null;
-  start: number | null; // unix seconds the track would have started at; null while paused
+  start: number | null; // null while paused
 }
 
 export function toSent(
@@ -27,7 +25,6 @@ export function toSent(
   };
 }
 
-// why `want` differs from what Discord is showing, or null if it doesn't
 export function describeChange(prev: Sent | null, want: Sent): string | null {
   if (!prev) return "nothing shown yet";
   if (prev.key !== want.key) return "track changed";

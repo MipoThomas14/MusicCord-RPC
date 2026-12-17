@@ -50,8 +50,8 @@ function runScript(): Promise<TrackInfo> {
   });
 }
 
-// the applescript library doesn't hand back the osascript process, so a hung call can't be
-// killed. give up waiting after a while, and don't start another read until it finally exits
+// the applescript library doesn't expose the osascript process, so a hung read can't be killed:
+// stop waiting after a while and refuse new reads until it exits
 let pending: Promise<TrackInfo> | null = null;
 
 async function getMusicInfo(): Promise<TrackInfo> {
@@ -63,7 +63,7 @@ async function getMusicInfo(): Promise<TrackInfo> {
     .finally(() => {
       if (pending === read) pending = null;
     })
-    .catch(() => {}); // the caller sees the failure through withTimeout below
+    .catch(() => {}); // callers get the error via withTimeout
 
   return withTimeout(read, READ_TIMEOUT_MS, "Music read");
 }

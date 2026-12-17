@@ -3,6 +3,7 @@ import RPC from "discord-rpc";
 
 import dotenv from 'dotenv/config';
 const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
+
 if(!CLIENT_ID){
   console.error("Error: DISCORD_CLIENT_ID is not set in .env. Please create a new .env file and see README for instructions.");
   process.exit(1);
@@ -15,20 +16,12 @@ import { withTimeout } from "./timeout.ts";
 import { toSent, describeChange, toActivity, type Sent } from "./presence.ts";
 import type { TrackInfo } from "./types/track.ts";
 
-// the guard above narrows CLIENT_ID, but TS drops that inside hoisted functions
 const clientId: string = CLIENT_ID;
 
-const TICK_MS = 2_000; // how often we look at Discord and Apple Music
-const ART_GRACE_MS = 300; // a new track waits this long inline for its cover before the tick moves on
+const TICK_MS = 2_000;
+const ART_GRACE_MS = 300;
 const SEND_TIMEOUT_MS = 5_000;
-const SEND_BACKOFF_MS = 10_000; // after a failed send, leave Discord alone for a bit
-
-
-// How this works: one tick every TICK_MS looks at the world and makes Discord match it.
-//   Discord not connected -> try to connect (a failed attempt takes ~15ms), don't touch Music
-//   Discord connected     -> read Music, work out what should be shown, send it if it differs
-// Event handlers only flip the flags below. Everything else happens in the tick, so a change
-// that lands between two ticks is simply picked up on the next one.
+const SEND_BACKOFF_MS = 10_000;
 
 type DiscordState = "down" | "connecting" | "ready";
 
@@ -37,20 +30,18 @@ let client: RPC.Client | null = null;
 let generation = 0; // bumped whenever a connection attempt is abandoned, so its late events are ignored
 let announcedWaiting = false;
 
-// what Discord is showing right now, as far as we know. null = nothing, or unknown
+// what Discord is showing; null = nothing, or unknown
 let lastSent: Sent | null = null;
 let sendBackoffUntil = 0;
 
-// cover for the current track. it's per track so a new song never reuses the last one's cover,
-// and the settled flag is how we tell "still looking" apart from "looked and found nothing"
+// settled tells "still looking" apart from "looked and found nothing"
 interface Art { key: string; settled: boolean; url: string | null }
 let art: Art = { key: "", settled: false, url: null };
-let artUsed: Art | null = null; // the cover the current tick reconciled with
+let artUsed: Art | null = null;
 
 let loggedTrack = "";
 let readFailing = false;
 
-// tick scheduling
 let timer: NodeJS.Timeout | null = null;
 let running = false;
 let rerun = false;
@@ -72,7 +63,7 @@ function ensureDiscord() {
     lastSent = null; // this Discord has never seen our presence
     announcedWaiting = false;
     console.log("Discord RPC connected");
-    kick(); // don't wait for the next tick to put the current track up
+    kick();
   });
 
   c.once("disconnected", () => {
@@ -100,7 +91,7 @@ function markDown() {
   }
 }
 
-// close the socket of an attempt we've given up on (it may still connect after login timed out)
+// an abandoned attempt may still connect after its login timed out
 function abandon(c: RPC.Client) {
   c.destroy().catch(() => {});
 }
@@ -137,17 +128,16 @@ function lookupArt(music: TrackInfo, key: string): Promise<void> {
 }
 
 function applyArt(key: string, url: string | null) {
-  if (art.key !== key) return; // the track moved on while we were looking
+  if (art.key !== key) return;
   if (art.settled && art.url === url) return;
   art = { key, settled: true, url };
-  kick(); // show it now rather than at the next tick
+  kick();
 }
 
-// starts the lookup for a new track and gives it a moment to finish inline.
-// a cached cover is ready immediately; a slow one finishes later and kicks the loop itself
+// a slow lookup outlives the grace period and kicks the loop when it lands
 async function settleArt(music: TrackInfo, key: string) {
   if (art.key === key) {
-    // looked and found nothing: ask again so the cache's backoff retries get their turn
+    // keep asking after a miss so the cache's backoff retries can fire
     if (art.settled && art.url === null) void lookupArt(music, key);
     return;
   }
@@ -189,8 +179,8 @@ async function tick() {
 
 async function step() {
   if (discord !== "ready") {
-    ensureDiscord(); // no-op while an attempt is already running
-    return; // Music isn't read until there's a Discord to show it in
+    ensureDiscord();
+    return; // Music isn't read while Discord is down
   }
 
   let music: TrackInfo;
@@ -198,7 +188,6 @@ async function step() {
     music = await getMusicInfo();
     readFailing = false;
   } catch (err) {
-    // don't take presence down over a blip
     if (!readFailing) console.warn("Couldn't read Music, skipping this poll:", errMsg(err));
     readFailing = true;
     return;
@@ -217,7 +206,7 @@ async function step() {
   }
 
   await settleArt(music, key);
-  // cover still being looked up: the previous presence stays up until it lands
+  // previous presence stays up until the cover lands
   if (art.key !== key || !art.settled) return;
 
   artUsed = art;
@@ -234,7 +223,6 @@ async function clearPresence() {
   }
 }
 
-// make Discord show what Music is doing, sending only if it would be news to it
 async function reconcile(music: TrackInfo, key: string, observedAt: number) {
   const want = toSent(music, key, art.url, observedAt);
   const reason = describeChange(lastSent, want);
@@ -244,7 +232,7 @@ async function reconcile(music: TrackInfo, key: string, observedAt: number) {
     lastSent = want;
     console.log(`Presence updated (${reason})`);
   } else {
-    lastSent = null; // unknown now, so try again once we're allowed to
+    lastSent = null; // unknown now; retry once the back-off ends
   }
 }
 

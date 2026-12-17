@@ -9,7 +9,6 @@ if(!CLIENT_ID){
 }
 
 import { getMusicInfo } from "./music.ts";
-import { typewrite } from "./typewriter.ts";
 import { getCoverArt } from "./coverart/cache.ts";
 import type { TrackInfo } from "./types/track.ts";
 
@@ -74,7 +73,7 @@ function connect() {
 // Main loop
 async function startRPC() {
   await new Promise((r) => setTimeout(r, 30));
-  await typewrite("Starting RPC Loop... \n\n", 15);
+  console.log("Starting RPC Loop...");
 
   let lastTrack: string;
 
@@ -92,7 +91,7 @@ async function startRPC() {
       lastTrack = info.name;
 
       const newTrackLine = "New track: " + info.name + " - " + info.artist + " | " + info.state;
-      await typewrite(newTrackLine, 10);
+      console.log(newTrackLine);
     }
 
 

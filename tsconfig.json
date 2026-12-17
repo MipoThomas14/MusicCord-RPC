@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "es2025", // ES2020
+    "target": "esnext", // ES2020
     "module": "esnext",
     "moduleResolution": "bundler",
     "esModuleInterop": true,

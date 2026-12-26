@@ -1,4 +1,5 @@
 import axios from "axios";
+import config from "../config.ts";
 import {
   titleKey,
   artistsMatch,
@@ -9,7 +10,7 @@ import {
 } from "./text.ts";
 
 // musicBrainzpass
-const getMbUserAgent = () => process.env.USER_AGENT || "MusicCord-RPC/1.0";
+const getMbUserAgent = () => config.userAgent;
 const MB_MIN_INTERVAL_MS = 1100; // MusicBrainz allows ~1 request/second
 
 interface MbAlias {

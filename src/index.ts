@@ -1,13 +1,7 @@
 // imports
 import RPC from "discord-rpc";
 
-import dotenv from 'dotenv/config';
-const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
-
-if(!CLIENT_ID){
-  console.error("Error: DISCORD_CLIENT_ID is not set in .env. Please create a new .env file and see README for instructions.");
-  process.exit(1);
-}
+import config from "./config.ts";
 
 import { getMusicInfo } from "./music.ts";
 import { getCoverArt } from "./coverart/cache.ts";
@@ -16,7 +10,7 @@ import { withTimeout } from "./timeout.ts";
 import { toSent, describeChange, toActivity, type Sent } from "./presence.ts";
 import type { TrackInfo } from "./types/track.ts";
 
-const clientId: string = CLIENT_ID;
+const clientId: string = config.discordClientId;
 
 const TICK_MS = 2_000;
 const ART_GRACE_MS = 300;

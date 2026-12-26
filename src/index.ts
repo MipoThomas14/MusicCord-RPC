@@ -64,8 +64,9 @@ function ensureDiscord() {
     if (gen === generation) markDown();
   });
 
-  c.login({ clientId }).catch(() => {
+  c.login({ clientId }).catch((err) => {
     if (gen !== generation) return;
+    if (!announcedWaiting) console.warn("Couldn't connect to Discord:", errMsg(err));
     markDown();
     abandon(c);
   });

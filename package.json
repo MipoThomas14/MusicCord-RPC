@@ -28,7 +28,7 @@
   "type": "module",
   "keywords": [],
   "author": "Mipo Thomas",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "applescript": "^1.0.0",
     "axios": "^1.10.0",

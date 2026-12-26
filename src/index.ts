@@ -1,22 +1,19 @@
+#!/usr/bin/env node
+
 // imports
 import RPC from "discord-rpc";
 
-import dotenv from 'dotenv/config';
-const CLIENT_ID = process.env.DISCORD_CLIENT_ID;
-
-if(!CLIENT_ID){
-  console.error("Error: DISCORD_CLIENT_ID is not set in .env. Please create a new .env file and see README for instructions.");
-  process.exit(1);
-}
+import config from "./config.ts";
 
 import { getMusicInfo } from "./music.ts";
+import { withTimeout } from "./timeout.ts";
+import type { TrackInfo } from "./types/track.ts";
 import { getCoverArt } from "./coverart/cache.ts";
 import { errMsg, sleep } from "./coverart/text.ts";
-import { withTimeout } from "./timeout.ts";
 import { toSent, describeChange, toActivity, type Sent } from "./presence.ts";
-import type { TrackInfo } from "./types/track.ts";
 
-const clientId: string = CLIENT_ID;
+let client: RPC.Client | null = null;
+let clientId: string = config.discordClientId;
 
 const TICK_MS = 2_000;
 const ART_GRACE_MS = 300;
@@ -26,15 +23,12 @@ const SEND_BACKOFF_MS = 10_000;
 type DiscordState = "down" | "connecting" | "ready";
 
 let discord: DiscordState = "down";
-let client: RPC.Client | null = null;
 let generation = 0; // bumped whenever a connection attempt is abandoned, so its late events are ignored
 let announcedWaiting = false;
 
-// what Discord is showing; null = nothing, or unknown
 let lastSent: Sent | null = null;
 let sendBackoffUntil = 0;
 
-// settled tells "still looking" apart from "looked and found nothing"
 interface Art { key: string; settled: boolean; url: string | null }
 let art: Art = { key: "", settled: false, url: null };
 let artUsed: Art | null = null;
@@ -70,8 +64,9 @@ function ensureDiscord() {
     if (gen === generation) markDown();
   });
 
-  c.login({ clientId }).catch(() => {
+  c.login({ clientId }).catch((err) => {
     if (gen !== generation) return;
+    if (!announcedWaiting) console.warn("Couldn't connect to Discord:", errMsg(err));
     markDown();
     abandon(c);
   });
@@ -91,7 +86,6 @@ function markDown() {
   }
 }
 
-// an abandoned attempt may still connect after its login timed out
 function abandon(c: RPC.Client) {
   c.destroy().catch(() => {});
 }
@@ -111,7 +105,7 @@ async function send(activity: object | null): Promise<boolean> {
   } catch (err) {
     if (c === client) {
       sendBackoffUntil = Date.now() + SEND_BACKOFF_MS;
-      console.warn(`Discord didn't take the update, holding off for ${SEND_BACKOFF_MS / 1000}s:`, errMsg(err));
+      // console.warn(`Discord didn't take the update, holding off for ${SEND_BACKOFF_MS / 1000}s:`, errMsg(err));
     }
     return false;
   }
@@ -167,7 +161,7 @@ async function tick() {
   try {
     await step();
   } catch (err) {
-    console.warn("Tick failed:", errMsg(err));
+    // console.warn("Tick failed:", errMsg(err));
   } finally {
     running = false;
     // a cover that landed after this tick used its cover is worth another look right away
@@ -180,7 +174,7 @@ async function tick() {
 async function step() {
   if (discord !== "ready") {
     ensureDiscord();
-    return; // Music isn't read while Discord is down
+    return; 
   }
 
   let music: TrackInfo;
@@ -202,7 +196,7 @@ async function step() {
   const key = JSON.stringify([music.name, music.artist, music.album]);
   if (key !== loggedTrack) {
     loggedTrack = key;
-    console.log("New track: " + music.name + " - " + music.artist + " | " + music.state);
+    console.log("New track: " + music.name + " - " + music.artist);
   }
 
   await settleArt(music, key);
@@ -219,7 +213,7 @@ async function clearPresence() {
 
   if (await send(null)) {
     lastSent = null;
-    console.log("Nothing playing, cleared presence");
+    // console.log("Nothing playing, cleared presence");
   }
 }
 
@@ -230,7 +224,7 @@ async function reconcile(music: TrackInfo, key: string, observedAt: number) {
 
   if (await send(toActivity(music, want))) {
     lastSent = want;
-    console.log(`Presence updated (${reason})`);
+    // console.log(`Presence updated (${reason})`);
   } else {
     lastSent = null; // unknown now; retry once the back-off ends
   }

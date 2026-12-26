@@ -1,4 +1,5 @@
 import axios from "axios";
+import config from "../config.ts";
 import {
   titleKey,
   artistsMatch,
@@ -9,7 +10,7 @@ import {
 } from "./text.ts";
 
 // musicBrainzpass
-const getMbUserAgent = () => process.env.USER_AGENT || "MusicCord-RPC/1.0";
+const getMbUserAgent = () => config.userAgent;
 const MB_MIN_INTERVAL_MS = 1100; // MusicBrainz allows ~1 request/second
 
 interface MbAlias {
@@ -72,7 +73,7 @@ function mbGet<T>(url: string): Promise<T> {
         const busy = axios.isAxiosError(err) && err.response?.status === 503;
 
         if (!busy || attempt >= 1) throw err;
-        console.warn("MusicBrainz is busy, retrying once...");
+        // console.warn("MusicBrainz is busy, retrying once...");
         await sleep(2000);
       }
     }

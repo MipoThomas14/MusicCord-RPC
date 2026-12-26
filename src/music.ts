@@ -1,5 +1,5 @@
 import * as applescript from 'applescript';
-import type { TrackInfo } from "./types/track";
+import type { TrackInfo } from "./types/track.ts";
 import { withTimeout } from "./timeout.ts";
 
 const READ_TIMEOUT_MS = 5_000;

@@ -1,18 +1,18 @@
 {
   "compilerOptions": {
-    "target": "esnext", // ES2020
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "esModuleInterop": true,
-    "outDir": "dist",
+    "target": "es2023",
+    "module": "nodenext",
     "rootDir": "src",
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "outDir": "dist",
+    "strict": true,
+    "noEmitOnError": true,
+    "resolveJsonModule": true,
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+
+    "types": ["node"],
   },
-  "ts-node": {
-    "esm": true
-  },
-  
-  "include": ["src/**/*.ts", "src/types/**/*.d.ts"]
+
+  "include": ["src/**/*.ts"]
 }

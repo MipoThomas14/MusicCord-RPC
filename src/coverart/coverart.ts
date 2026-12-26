@@ -63,12 +63,12 @@ export async function fetchCoverArt(name: string, artist: string, album: string,
       const results = await searchItunes(`${v.artist} ${v.name}`);
       const hit = findItunesMatch(results, v.name, [v.artist], album, v.loose);
       if (hit){
-        console.log("success on first iTunes pass");
+        // console.log("success on first iTunes pass");
         return hiResArt(hit);
       }
     } catch (err) {
       itunesFailed = true;
-      console.warn(`iTunes pass ${i + 1} failed:`, errMsg(err));
+      // console.warn(`iTunes pass ${i + 1} failed:`, errMsg(err));
     }
   }
 
@@ -82,13 +82,13 @@ export async function fetchCoverArt(name: string, artist: string, album: string,
       try {
         const route = await findCoverViaArtistId(term, album, genre, country, country ? 3 : 5);
         if (route.url) {
-          console.log(`success on artist-ID pass (${country ?? "default"} storefront)`);
+          // console.log(`success on artist-ID pass (${country ?? "default"} storefront)`);
           return route.url;
         }
         if (route.hadCandidates) break; // artist found, album isn't in this storefront
       } catch (err) {
         itunesFailed = true;
-        console.warn(`artist-ID pass failed (${country ?? "default"} storefront):`, errMsg(err));
+        // console.warn(`artist-ID pass failed (${country ?? "default"} storefront):`, errMsg(err));
       }
     }
   }
@@ -103,11 +103,11 @@ export async function fetchCoverArt(name: string, artist: string, album: string,
       match = await resolveWithMusicBrainz(v.name, v.artist, album, v.loose);
     } catch (err) {
       mbFailed = true;
-      console.warn("MusicBrainz pass failed:", errMsg(err));
+      // console.warn("MusicBrainz pass failed:", errMsg(err));
       continue;
     }
     if (match) {
-      console.log("success on first musicbrainz pass")
+      // console.log("success on first musicbrainz pass")
       matchedVariant = v;
       break;
     }
@@ -122,12 +122,12 @@ export async function fetchCoverArt(name: string, artist: string, album: string,
   try {
     const art = await fetchFromCoverArtArchive(match.releaseIds);
     if (art) {
-      console.log("coverart pass success");
+      // console.log("coverart pass success");
       return art;
     }
   } catch (err) {
     mbFailed = true;
-    console.warn("Cover Art Archive pass failed:", errMsg(err));
+    // console.warn("Cover Art Archive pass failed:", errMsg(err));
   }
   return miss();
 }

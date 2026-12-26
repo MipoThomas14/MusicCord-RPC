@@ -4,8 +4,9 @@
   "description": "Sync your Apple Music listening status (track, artist, elapsed time) straight into Discord Rich Presence on macOS, with cover art!",
   "main": "index.js",
   "scripts": {
-    "start": "ts-node-esm src/index.ts",
+    "start": "node src/index.ts",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "prod": "node dist/index.js"
   },
   "type": "module",
@@ -20,7 +21,6 @@
   "devDependencies": {
     "@types/discord-rpc": "^4.0.9",
     "@types/node": "^24.0.1",
-    "ts-node": "^10.9.1",
     "typescript": "^5.8.3"
   }
 }

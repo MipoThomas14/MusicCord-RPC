@@ -4,13 +4,14 @@ import RPC from "discord-rpc";
 import config from "./config.ts";
 
 import { getMusicInfo } from "./music.ts";
+import { withTimeout } from "./timeout.ts";
+import type { TrackInfo } from "./types/track.ts";
 import { getCoverArt } from "./coverart/cache.ts";
 import { errMsg, sleep } from "./coverart/text.ts";
-import { withTimeout } from "./timeout.ts";
 import { toSent, describeChange, toActivity, type Sent } from "./presence.ts";
-import type { TrackInfo } from "./types/track.ts";
 
-const clientId: string = config.discordClientId;
+let client: RPC.Client | null = null;
+let clientId: string = config.discordClientId;
 
 const TICK_MS = 2_000;
 const ART_GRACE_MS = 300;
@@ -20,15 +21,12 @@ const SEND_BACKOFF_MS = 10_000;
 type DiscordState = "down" | "connecting" | "ready";
 
 let discord: DiscordState = "down";
-let client: RPC.Client | null = null;
 let generation = 0; // bumped whenever a connection attempt is abandoned, so its late events are ignored
 let announcedWaiting = false;
 
-// what Discord is showing; null = nothing, or unknown
 let lastSent: Sent | null = null;
 let sendBackoffUntil = 0;
 
-// settled tells "still looking" apart from "looked and found nothing"
 interface Art { key: string; settled: boolean; url: string | null }
 let art: Art = { key: "", settled: false, url: null };
 let artUsed: Art | null = null;
@@ -86,7 +84,6 @@ function markDown() {
   }
 }
 
-// an abandoned attempt may still connect after its login timed out
 function abandon(c: RPC.Client) {
   c.destroy().catch(() => {});
 }
@@ -175,7 +172,7 @@ async function tick() {
 async function step() {
   if (discord !== "ready") {
     ensureDiscord();
-    return; // Music isn't read while Discord is down
+    return; 
   }
 
   let music: TrackInfo;

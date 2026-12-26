@@ -1,6 +1,5 @@
 import type { TrackInfo } from "./types/track.ts";
 
-// position is whole seconds, so normal playback jitters by about one
 export const DRIFT_SECS = 2;
 
 export interface Sent {

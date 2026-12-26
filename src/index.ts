@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 // imports
 import RPC from "discord-rpc";
 

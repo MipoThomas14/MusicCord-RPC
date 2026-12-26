@@ -2,12 +2,28 @@
   "name": "musiccord-rpc",
   "version": "1.0.0",
   "description": "Sync your Apple Music listening status (track, artist, elapsed time) straight into Discord Rich Presence on macOS, with cover art!",
-  "main": "index.js",
+  "bin": {
+    "musiccord": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MipoThomas14/MusicCord-RPC"
+  },
   "scripts": {
     "start": "node src/index.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "prod": "node dist/index.js"
+    "prod": "node dist/index.js",
+    "prepack": "npm run build"
+  },
+  "engine": {
+    "node": ">=22.18"
   },
   "type": "module",
   "keywords": [],

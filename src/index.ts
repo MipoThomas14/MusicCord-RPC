@@ -105,7 +105,7 @@ async function send(activity: object | null): Promise<boolean> {
   } catch (err) {
     if (c === client) {
       sendBackoffUntil = Date.now() + SEND_BACKOFF_MS;
-      console.warn(`Discord didn't take the update, holding off for ${SEND_BACKOFF_MS / 1000}s:`, errMsg(err));
+      // console.warn(`Discord didn't take the update, holding off for ${SEND_BACKOFF_MS / 1000}s:`, errMsg(err));
     }
     return false;
   }
@@ -161,7 +161,7 @@ async function tick() {
   try {
     await step();
   } catch (err) {
-    console.warn("Tick failed:", errMsg(err));
+    // console.warn("Tick failed:", errMsg(err));
   } finally {
     running = false;
     // a cover that landed after this tick used its cover is worth another look right away
@@ -196,7 +196,7 @@ async function step() {
   const key = JSON.stringify([music.name, music.artist, music.album]);
   if (key !== loggedTrack) {
     loggedTrack = key;
-    console.log("New track: " + music.name + " - " + music.artist + " | " + music.state);
+    console.log("New track: " + music.name + " - " + music.artist);
   }
 
   await settleArt(music, key);
@@ -213,7 +213,7 @@ async function clearPresence() {
 
   if (await send(null)) {
     lastSent = null;
-    console.log("Nothing playing, cleared presence");
+    // console.log("Nothing playing, cleared presence");
   }
 }
 
@@ -224,7 +224,7 @@ async function reconcile(music: TrackInfo, key: string, observedAt: number) {
 
   if (await send(toActivity(music, want))) {
     lastSent = want;
-    console.log(`Presence updated (${reason})`);
+    // console.log(`Presence updated (${reason})`);
   } else {
     lastSent = null; // unknown now; retry once the back-off ends
   }

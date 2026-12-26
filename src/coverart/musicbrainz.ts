@@ -73,7 +73,7 @@ function mbGet<T>(url: string): Promise<T> {
         const busy = axios.isAxiosError(err) && err.response?.status === 503;
 
         if (!busy || attempt >= 1) throw err;
-        console.warn("MusicBrainz is busy, retrying once...");
+        // console.warn("MusicBrainz is busy, retrying once...");
         await sleep(2000);
       }
     }

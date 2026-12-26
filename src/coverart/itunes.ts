@@ -114,7 +114,7 @@ async function searchItunesArtists(
   )}&entity=musicArtist&limit=25`;
   if (country) url += `&country=${country}`;
 
-  console.log("itunes artist url: ", url);
+  // console.log("itunes artist url: ", url);
   const res = await axios.get<{ results?: ItunesArtist[] }>(url, { timeout: 10_000 });
   return res.data.results ?? [];
 }
@@ -126,7 +126,7 @@ async function lookupItunesAlbums(
   let url = `https://itunes.apple.com/lookup?id=${artistId}&entity=album&limit=200`;
   if (country) url += `&country=${country}`;
 
-  console.log("itunes album lookup url: ", url);
+  // console.log("itunes album lookup url: ", url);
   const res = await axios.get<{ results?: ItunesAlbum[] }>(url, { timeout: 10_000 });
   return (res.data.results ?? []).filter((r) => r.wrapperType === "collection");
 }
@@ -171,10 +171,10 @@ export async function findCoverViaArtistId(
     genre
   ).slice(0, maxCandidates);
 
-  console.log(
-    `artist candidates (${country ?? "default"}):`,
-    candidates.map((c) => `${c.artistId} ${c.artistName} [${c.primaryGenreName ?? "?"}]`)
-  );
+  // console.log(
+  //   `artist candidates (${country ?? "default"}):`,
+  //   candidates.map((c) => `${c.artistId} ${c.artistName} [${c.primaryGenreName ?? "?"}]`)
+  // );
 
   let failure: unknown;
   let failed = false;
@@ -182,7 +182,7 @@ export async function findCoverViaArtistId(
     try {
       const albums = await lookupItunesAlbums(c.artistId, country);
       const hit = findAlbumMatch(albums, album);
-      console.log(`  artist ${c.artistId}: ${albums.length} albums${hit ? ` -> match "${hit.collectionName}"` : ""}`);
+      // console.log(`  artist ${c.artistId}: ${albums.length} albums${hit ? ` -> match "${hit.collectionName}"` : ""}`);
 
       if (hit?.artworkUrl100) {
         return { url: hiResArt({ artworkUrl100: hit.artworkUrl100 }), hadCandidates: true };
@@ -190,10 +190,10 @@ export async function findCoverViaArtistId(
     } catch (err) {
       failed = true;
       failure = err;
-      console.warn(`album lookup for artist ${c.artistId} failed:`, errMsg(err));
+      // console.warn(`album lookup for artist ${c.artistId} failed:`, errMsg(err));
     }
   }
   if (failed) throw failure;
-  console.log(`  no album matching "${album}" under ${candidates.length} candidate artist(s)`);
+  // console.log(`  no album matching "${album}" under ${candidates.length} candidate artist(s)`);
   return { url: null, hadCandidates: candidates.length > 0 };
 }
